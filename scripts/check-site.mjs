@@ -62,6 +62,7 @@ const imageBudgets = new Map([
   ["assets/menubar-ink-928.avif", 32_000],
   ["assets/menubar-ink-1392.avif", 50_000],
   [approvedShareImage, 650_000],
+  ["assets/og-betternotch-3.0.png", 650_000],
   ["assets/menubar-gradient.png", 2_200_000],
   ["assets/menubar-glass-ink.png", 2_000_000],
   ["assets/menubar-ink.png", 1_200_000],
@@ -120,8 +121,11 @@ for (const page of pages) {
   requireMatch(source, /styles\.css\?v=/, `${page.file}: stylesheet cache key is missing`);
   requireMatch(source, /language\.js\?v=/, `${page.file}: language script cache key is missing`);
   requireMatch(source, new RegExp(`<link rel="canonical" href="${page.canonical.replaceAll("/", "\\/")}">`), `${page.file}: canonical URL mismatch`);
-  requireMatch(source, /og:image" content="https:\/\/tungloong\.github\.io\/betternotch-site\/assets\/og-betternotch-2\.0\.png"/, `${page.file}: OG image URL mismatch`);
-  requireMatch(source, /twitter:image" content="https:\/\/tungloong\.github\.io\/betternotch-site\/assets\/og-betternotch-2\.0\.png"/, `${page.file}: Twitter image URL mismatch`);
+  const expectedShareImage = page.file === "index.html" ? "assets/og-betternotch-3.0.png" : approvedShareImage;
+  const expectedShareUrl = `https://tungloong.github.io/betternotch-site/${expectedShareImage}`;
+  for (const key of ["og:image", "twitter:image"]) {
+    if (!source.includes(`${key}" content="${expectedShareUrl}"`)) fail(`${page.file}: ${key} URL mismatch`);
+  }
   requireMatch(source, /og:image:width" content="1200"/, `${page.file}: OG width must be 1200`);
   requireMatch(source, /og:image:height" content="630"/, `${page.file}: OG height must be 630`);
   requireMatch(source, /og:site_name" content="BetterNotch"/, `${page.file}: OG site name must stay BetterNotch`);
@@ -180,6 +184,9 @@ for (const page of pages) {
 
 requireMatch(home, new RegExp(appStoreUrl.replace(/[?]/g, "\\?")), "index.html: official App Store URL is missing");
 requireMatch(home, /View on Mac App Store/, "index.html: store button must stay a neutral App Store link");
+forbidMatch(home, /free download|free to download|免费下载|免费下载安装/i, "index.html: retired free-download claim");
+requireMatch(home, /one-time purchase[\s\S]*一次买断/i, "index.html: missing bilingual one-time purchase copy");
+requireMatch(home, /assets\/christmas-night\.svg[\s\S]*assets\/black-hole\.svg/, "index.html: 3.0 theme artwork missing or out of order");
 requireMatch(home, /macOS 26/, "index.html: macOS 26 requirement is missing");
 requireMatch(home, /class="page-notch"/, "index.html: homepage scroll-driven notch demonstration is missing");
 requireMatch(home, /data-page-notch/, "index.html: homepage demonstration root is missing");
@@ -260,11 +267,10 @@ if (!jsonLdMatch) {
     if (jsonLd["@type"] !== "SoftwareApplication") fail("index.html: JSON-LD type mismatch");
     if (jsonLd.name !== "BetterNotch") fail("index.html: JSON-LD name must stay BetterNotch");
     if (jsonLd.alternateName !== "BetterNotch: Seamless Menu Bar") fail("index.html: approved App Store name mismatch");
-    if (jsonLd.offers?.price !== "0" || jsonLd.offers?.priceCurrency !== "USD") fail("index.html: US App Store price mismatch");
-    if (jsonLd.softwareVersion !== "2.1") fail("index.html: JSON-LD softwareVersion must be 2.1");
+    if (jsonLd.offers) fail("index.html: do not hardcode price data for a global listing");
+    if (jsonLd.softwareVersion !== "3.0") fail("index.html: JSON-LD softwareVersion must be 3.0");
     if (jsonLd.downloadUrl !== appStoreUrl) fail("index.html: JSON-LD download URL mismatch");
-    if (jsonLd.offers?.url !== appStoreUrl) fail("index.html: JSON-LD offer URL mismatch");
-    if (!String(jsonLd.image || "").endsWith("/assets/og-betternotch-2.0.png")) fail("index.html: JSON-LD image must be the shared 2.0 OG file");
+    if (!String(jsonLd.image || "").endsWith("/assets/og-betternotch-3.0.png")) fail("index.html: JSON-LD image must be the 3.0 OG file");
   } catch (error) {
     fail(`index.html: invalid JSON-LD (${error.message})`);
   }
@@ -385,4 +391,4 @@ if (failures.length > 0) {
   process.exit(1);
 }
 
-console.log(`Site checks passed: ${pages.length} pages, bilingual parity, 2.0 metadata, locale assets, allowlist, and image budgets.`);
+console.log(`Site checks passed: ${pages.length} pages, bilingual parity, release metadata, locale assets, allowlist, and image budgets.`);
