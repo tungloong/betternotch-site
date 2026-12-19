@@ -278,7 +278,9 @@ if (!jsonLdMatch) {
 
 requireMatch(support, /macOS 26/, "support/index.html: macOS 26 requirement is missing");
 requireMatch(support, /Turn on Launch at Login\.|打开“登录时启动”开关。/, "support/index.html: Launch at Login must tell people to turn the Settings switch on");
-requireMatch(support, /Click Settings at the top right of the main window/, "support/index.html: Launch at Login must start from the in-window Settings control");
+requireMatch(support, /Open the Notch Panel, then click the three dots[^.]+open Settings\./, "support/index.html: Launch at Login must start from the Notch Panel Settings control");
+requireMatch(support, /Christmas Night or Black Hole card[\s\S]*?圣诞雪夜[\s\S]*?黑洞/, "support/index.html: missing bilingual 3.0 effect instructions");
+forbidMatch(support, /main window|Hold the comparison control|主窗口|按住[^。]*对比控件/, "support/index.html: retired main-window directions must stay removed");
 requireMatch(support, new RegExp(`href="mailto:${supportEmail}"`), "support/index.html: support email link mismatch");
 requireMatch(support, /class="document-nav"[\s\S]*?href="#before-starting"[\s\S]*?href="#contact-support"/, "support/index.html: support task navigation is incomplete");
 forbidMatch(support, /Studio|available-version|Next update preview/, "support/index.html: retired 1.0/Studio support copy must stay removed");
